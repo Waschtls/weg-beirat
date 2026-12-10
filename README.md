@@ -7,6 +7,7 @@ Läuft als Web-App auf GitHub Pages und lässt sich auf dem iPhone über Safari 
 - Vorgänge als Karten in Spalten (Offen, In Arbeit, Entschieden, Beobachten, Erledigt), per Ziehen verschiebbar; am iPhone Karte kurz halten, dann ziehen
 - Board- und Listenansicht (Liste sortierbar nach Nr, Thema, Status, Frist)
 - Größer/kleiner zoomen (−/+, Zwei-Finger-Zoom am iPhone, Strg/⌘ + Mausrad), kompakte Karten bei kleinem Zoom
+- Spracheingabe: „Einsprechen“ legt einen neuen Vorgang per Diktat an, Mikrofon-Knopf in jedem Textfeld (Web Speech API, Deutsch); ohne Browser-Unterstützung Diktat über die iPhone-Tastatur
 - Tags je Vorgang, Filterleiste mit allen Tags
 - Responsiv im Hoch- und Querformat
 - Eigene Spalten anlegen, umbenennen, einfärben, verschieben, löschen (nur leere)

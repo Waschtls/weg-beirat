@@ -172,6 +172,16 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px;font-wei
 .share .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .share .btns a{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:14.5px}
 .share .btns a:hover{background:var(--soft)}
+.fw{position:relative}
+.fw textarea{padding-right:48px}
+.fw input{padding-right:46px}
+.mic{position:absolute;right:6px;bottom:6px;width:34px;min-height:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.mic svg{width:17px;height:17px}
+.mic.rec{background:var(--red);color:#fff;border-color:var(--red);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 25%,transparent)}}
+.hint{font-size:12.5px;color:var(--muted);margin:10px 0 0;background:var(--col);border-radius:10px;padding:8px 10px}
+#speak svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+@media(prefers-reduced-motion:reduce){.mic.rec{animation:none}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:80;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100% - 32px)}
 @media(prefers-reduced-motion:reduce){.col,.card,button{transition:none}}
 </style>
@@ -191,6 +201,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px;font-wei
   <button id="fLate" type="button">Nur überfällige</button>
   <span class="sp"></span>
   <button id="shareAll" type="button">Teilen</button>
+  <button id="speak" type="button" hidden></button>
   <button id="add" class="pri" type="button">+ Neu</button>
 </div>
 <div class="tagbar" id="tagbar"></div>
@@ -409,11 +420,30 @@ function shareSheet(title,subject,text){
   document.body.append(sheet);(native||copy).focus();
 }
 
+/* ---------- Diktieren (Spracheingabe) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>';
+let rec=null,recBtn=null;
+function stopDictation(){if(rec){try{rec.stop()}catch(_){}}}
+function startDictation(inp,btn){
+  if(!SR)return;
+  if(rec){const same=recBtn===btn;stopDictation();if(same)return}
+  const r=new SR();r.lang="de-DE";r.continuous=true;r.interimResults=true;
+  const base=inp.value;const sep=base&&!/\s$/.test(base)?" ":"";
+  r.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;t=t.trim();if(t)t=t[0].toUpperCase()+t.slice(1);inp.value=base+sep+t;inp.dispatchEvent(new Event("input"))};
+  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")flash("Mikrofon nicht erlaubt. Alternativ die Mikrofon-Taste der Tastatur nutzen.");else if(e.error!=="no-speech"&&e.error!=="aborted")flash("Spracheingabe unterbrochen")};
+  r.onend=()=>{if(rec===r){rec=null;if(recBtn)recBtn.classList.remove("rec");recBtn=null}};
+  rec=r;recBtn=btn;btn.classList.add("rec");
+  try{r.start()}catch(_){rec=null;recBtn=null;btn.classList.remove("rec");flash("Spracheingabe nicht verfügbar")}
+}
+function micBtn(inp){const b=h("button",{type:"button",class:"mic","aria-label":"Einsprechen"});b.innerHTML=MIC;b.addEventListener("click",e=>{e.preventDefault();startDictation(inp,b)});return b}
+const withMic=inp=>SR?h("div",{class:"fw"},inp,micBtn(inp)):inp;
+
 /* ---------- Detailansicht ---------- */
-function open(id){
+function open(id,opt){
   const isNew=!id;const v=isNew?{status:COLS[0][0],verlauf:[],tags:selTags.slice(),nr:Math.max(0,...items.map(x=>x.nr||0))+1}:items.find(x=>x.id===id);if(!v)return;
   const f={};
-  const field=(key,lab,type)=>{const inp=type==="area"?h("textarea",{id:"f-"+key}):h("input",{id:"f-"+key,type:type||"text"});inp.value=v[key]??"";f[key]=inp;return h("div",null,h("label",{for:"f-"+key},lab),inp)};
+  const field=(key,lab,type)=>{const inp=type==="area"?h("textarea",{id:"f-"+key}):h("input",{id:"f-"+key,type:type||"text"});inp.value=v[key]??"";f[key]=inp;return h("div",null,h("label",{for:"f-"+key},lab),type==="date"?inp:withMic(inp))};
   let status=colOf(v);
   const pills=h("div",{class:"pills"},COLS.map(([n,c])=>h("button",{type:"button",class:n===status?"sel":"",style:"--c:var("+c+")",onclick:e=>{status=n;[...pills.children].forEach(b=>b.classList.toggle("sel",b===e.currentTarget))}},n)));
   /* Tags */
@@ -431,8 +461,8 @@ function open(id){
   drawTags();
   const log=h("ul",{class:"log"},[...(v.verlauf||[])].reverse().map(l=>h("li",null,h("b",null,fmtL(l.datum)),l.text)));
   const logIn=h("input",{placeholder:"Neue Notiz, z. B. Anruf mit Frau Schmid",id:"f-log"});
-  const close=()=>sheet.remove();
-  const doSave=async()=>{
+  const close=()=>{stopDictation();sheet.remove()};
+  const doSave=async()=>{stopDictation();
     if(tagIn.value.trim())addTag(tagIn.value);
     const data={thema:f.thema.value.trim(),forderung:f.forderung.value.trim(),frist:f.frist.value||null,zustaendig:f.zustaendig.value.trim(),stand:f.stand.value.trim(),quelle:f.quelle.value.trim(),status,tags};
     const verlauf=[...(v.verlauf||[])];if(!isNew&&status!==colOf(v))verlauf.push({datum:today(),text:"Status → "+status});if(logIn.value.trim())verlauf.push({datum:today(),text:logIn.value.trim()});
@@ -446,6 +476,7 @@ function open(id){
   const panel=h("div",{class:"panel",role:"dialog","aria-modal":"true","aria-label":"Vorgang"},
     h("div",{class:"ph"},h("span",null,isNew?"Neuer Vorgang":"#"+v.nr+" · "+(v.thema||"")+(v.updated_at?" · geändert "+fmtL(v.updated_at):"")),h("div",{class:"acts"},shareBtn,h("button",{type:"button",onclick:close},"Schließen"))),
     h("h2",null,isNew?"Neuer Vorgang":v.forderung||v.thema),
+    SR?null:h("p",{class:"hint"},"Einsprechen: Tippe in ein Feld und nutze die Mikrofon-Taste der iPhone-Tastatur."),
     h("label",null,"Status"),pills,
     h("div",{class:"row2"},field("thema","Thema"),field("frist","Frist","date")),
     field("forderung","Forderung / Was soll passieren","area"),
@@ -453,11 +484,13 @@ function open(id){
     field("zustaendig","Zuständig"),
     field("stand","Stand / letzte Rückmeldung","area"),
     field("quelle","Quelle"),
-    h("label",{for:"f-log"},"Verlauf"),logIn,log,
+    h("label",{for:"f-log"},"Verlauf"),withMic(logIn),log,
     h("div",{class:"foot"},isNew?h("span"):del,h("div",{style:"display:flex;gap:8px"},h("button",{type:"button",onclick:close},"Abbrechen"),h("button",{type:"button",class:"pri",onclick:doSave},"Speichern"))));
   const sheet=h("div",{class:"sheet",onclick:e=>{if(e.target===sheet)close()}},panel);
   sheet.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-  document.body.append(sheet);if(isNew)f.thema.focus();
+  document.body.append(sheet);
+  if(opt&&opt.dictate&&SR){const b=f.forderung.parentNode.querySelector(".mic");startDictation(f.forderung,b)}
+  else if(isNew)f.thema.focus();
 }
 
 /* ---------- Bedienung ---------- */
@@ -465,6 +498,7 @@ let qT=null;
 document.getElementById("q").addEventListener("input",e=>{clearTimeout(qT);qT=setTimeout(()=>{q=e.target.value.trim().toLowerCase();render()},120)});
 document.getElementById("fLate").addEventListener("click",e=>{onlyLate=!onlyLate;e.currentTarget.classList.toggle("on",onlyLate);render()});
 document.getElementById("add").addEventListener("click",()=>open(null));
+{const sp=document.getElementById("speak");if(SR){sp.hidden=false;sp.innerHTML=MIC+"Einsprechen";sp.addEventListener("click",()=>open(null,{dictate:true}))}}
 document.getElementById("vBoard").addEventListener("click",()=>{mode="board";store.set("mode",mode);render()});
 document.getElementById("vList").addEventListener("click",()=>{mode="list";store.set("mode",mode);render()});
 const setZoom=d=>{zi=Math.max(0,Math.min(ZOOMS.length-1,zi+d));store.set("zoom",zi);render()};
