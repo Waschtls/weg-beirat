@@ -8,6 +8,8 @@ Läuft als Web-App auf GitHub Pages und lässt sich auf dem iPhone über Safari 
 - Board- und Listenansicht (Liste sortierbar nach Nr, Thema, Status, Frist)
 - Größer/kleiner zoomen (−/+, Zwei-Finger-Zoom am iPhone, Strg/⌘ + Mausrad), kompakte Karten bei kleinem Zoom
 - Spracheingabe: „Einsprechen“ legt einen neuen Vorgang per Diktat an, Mikrofon-Knopf in jedem Textfeld (Web Speech API, Deutsch); ohne Browser-Unterstützung Diktat über die iPhone-Tastatur
+- Aufgeräumtes Layout: schmale Kopfzeile, Bereiche als Leiste unten (iPhone) bzw. oben (Rechner), Filter/Größe/Teilen unter „Ansicht“, Knöpfe für Neu und Einsprechen unten rechts
+- Design Automatisch / Hell / Dunkel (Knopf oben rechts)
 - Bereiche Board, Liste, Beschlüsse, Versammlung, Auswertung
 - Beschluss-Tracker: Beschlüsse mit Jahr, TOP, Wortlaut, Umsetzungsstand, Frist, verknüpftem Vorgang, Fotos/PDFs; neuer Beschluss direkt aus Foto oder Datei; Bericht teilen
 - Versammlung: Vorgänge vormerken, Beschlussvorschläge, Antragsliste samt Bericht zu offenen Beschlüssen teilen

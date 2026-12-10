@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+<script>try{var t=JSON.parse(localStorage.getItem("weg.theme")||'"auto"');if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WEG Beirat">
@@ -304,30 +305,106 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 select{width:100%}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:80;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100% - 32px)}
 @media(prefers-reduced-motion:reduce){.col,.card,button{transition:none}}
+/* ===== Aufgeräumtes Layout ===== */
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--shadow:0 1px 2px rgba(0,0,0,.4)}
+header.top{position:sticky;top:0;z-index:44;background:var(--bg);display:flex;flex-wrap:nowrap;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) var(--gr) 10px var(--gx);border-bottom:1px solid transparent}
+header.top .ttl{padding-right:0;flex:1;min-width:0}
+header.top h1{font-size:20px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .sub{margin:1px 0 0;font-size:12.5px;gap:8px;white-space:nowrap;overflow:hidden}
+.tacts{display:flex;align-items:center;gap:6px;flex:none}
+header .bellw{position:relative;top:auto;right:auto}
+.ib,#bell{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--col);border:none;color:var(--ink)}
+.ib svg,#bell svg{width:20px;height:20px}
+.bellmenu{top:48px}
+.bar{gap:8px;padding:4px var(--gr) 8px var(--gx);flex-wrap:nowrap}
+.srch{flex:1;display:flex;align-items:center;gap:8px;background:var(--col);border-radius:12px;padding:0 12px;min-height:42px;max-width:520px;margin:0}
+.srch svg{width:18px;height:18px;color:var(--muted);flex:none}
+.srch input{border:none;background:transparent;padding:8px 0;flex:1;box-shadow:none!important;min-width:0;width:100%;max-width:none}
+#q{max-width:none}
+.ib2{display:inline-flex;align-items:center;gap:7px;min-height:42px;border-radius:12px;background:var(--col);border:none;padding:6px 14px;font-weight:600}
+.ib2 svg{width:18px;height:18px}
+.cnt2{min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#fff;font-size:11.5px;display:grid;place-items:center;padding:0 5px}
+.sumline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:0 var(--gr) 10px var(--gx);font-size:14px;color:var(--muted)}
+.sumline b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+.sumline button{border:none;background:none;padding:2px 0;min-height:0;font-size:14px;color:var(--muted);font-weight:400}
+.sumline button.late b{color:var(--red)}
+.sumline button.on{text-decoration:underline;text-underline-offset:3px;color:var(--red)}
+.activef{display:flex;gap:6px;flex-wrap:wrap;padding:0 var(--gr) 10px var(--gx)}
+.activef:empty{display:none}
+.activef button{min-height:30px;padding:3px 10px;font-size:13px;border-radius:20px}
+.sep{display:none}
+.optsbg{position:fixed;inset:0;z-index:58;background:color-mix(in srgb,#000 30%,transparent)}
+.opts{position:fixed;z-index:59;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 20px));max-height:80vh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:14px 16px 18px}
+.oh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:16px}
+.og{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.og:first-of-type{border-top:none}
+.ol{font-size:12.5px;color:var(--muted);font-weight:500}
+.opts .tagbar{flex-wrap:wrap;overflow:visible;padding:0}
+.opts .seg{align-self:flex-start}
+#themeSeg button{min-width:72px}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:46;display:flex;flex-direction:column;align-items:center;gap:10px}
+.fab button{border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 8px 24px rgba(16,16,20,.22)}
+.fabm{width:56px;height:56px;min-height:56px}
+.fabm svg{width:26px;height:26px}
+.fabs{width:46px;height:46px;min-height:46px;background:var(--card);font-size:0}
+.fabs svg{width:20px!important;height:20px!important;margin:0!important}
+#speak svg{margin:0}
+main#view{padding-bottom:96px}
+.tabs{padding:0;gap:2px;flex:none;overflow:visible}
+.tabs button{display:inline-flex;align-items:center;gap:7px;position:relative}
+.tabs button svg{width:18px;height:18px;flex:none}
+.tabs button .n{position:static}
+@media(max-width:899px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .tabs button{flex-direction:column;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;min-height:48px;padding:4px 0;border-radius:12px;background:none;color:var(--muted)}
+  .tabs button svg{width:23px;height:23px}
+  .tabs button.act{background:none;color:var(--accent)}
+  .tabs button .n{position:absolute;top:2px;left:calc(50% + 6px);margin:0;font-size:10px;min-width:16px;height:16px;line-height:16px;padding:0 4px;text-align:center}
+  .tabs button .tl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .fab{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  main#view{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  .opts{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:900px){header.top .ttl{flex:0 1 auto}.tabs{margin:0 auto}.tabs button{min-height:38px}}
+@media(max-height:560px){
+  header.top{padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:6px}
+  header.top .sub{display:none}
+  header.top h1{font-size:17px}
+  .tabs button .tl{display:none}
+  .tabs button{min-height:40px}
+  .fab{bottom:calc(60px + env(safe-area-inset-bottom,0px));flex-direction:row}
+  .opts{bottom:calc(58px + env(safe-area-inset-bottom,0px));max-height:70vh}
+  .sumline{padding-bottom:6px}
+}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="bellw" id="bellw"><button id="bell" type="button" aria-label="Neuigkeiten" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="badge" hidden></span></button><div class="bellmenu" id="bellmenu" hidden></div></div>
-  <div class="ttl">
-    <h1>Vorgänge Friedrich-Ebert-Str. 13–15a</h1>
-    <p class="sub">Verwaltungsbeirat · offene Punkte mit der Verwaltung <span class="live" id="live">verbinde …</span></p>
+  <div class="ttl"><h1>WEG Beirat</h1><p class="sub">Friedrich-Ebert-Str. 13–15a <span class="live" id="live">verbinde …</span></p></div>
+  <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
+  <div class="tacts">
+    <button id="themeBtn" class="ib" type="button" aria-label="Design wechseln"></button>
+    <div class="bellw" id="bellw"><button id="bell" type="button" aria-label="Neuigkeiten" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="badge" hidden></span></button><div class="bellmenu" id="bellmenu" hidden></div></div>
   </div>
-  <div class="figs" id="figs"></div>
 </header>
-<nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
 <div class="bar">
-  <input id="q" type="search" placeholder="Suchen: Thema, Firma, Stand, Tag …" aria-label="Suchen">
-  <div class="seg" role="group" aria-label="Größe"><button id="zOut" type="button" aria-label="Kleiner">−</button><span class="zl" id="zLbl">100 %</span><button id="zIn" type="button" aria-label="Größer">+</button></div>
-  <button id="fLate" type="button">Nur überfällige</button>
-  <span class="sp"></span>
-  <button id="shareAll" type="button">Teilen</button>
-  <button id="speak" type="button" hidden></button>
-  <button id="add" class="pri" type="button">+ Neu</button>
+  <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Suchen" aria-label="Suchen"></label>
+  <button id="optsBtn" class="ib2" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Ansicht</span><span class="cnt2" id="optsN" hidden></span></button>
 </div>
-<div class="tagbar" id="tagbar"></div>
-<div class="sep"></div>
+<div class="sumline" id="figs"></div>
+<div class="activef" id="activeF"></div>
+<div class="optsbg" id="optsBg" hidden></div>
+<div class="opts" id="opts" role="dialog" aria-label="Ansicht und Filter" hidden>
+  <div class="oh"><b>Ansicht und Filter</b><button id="optsClose" type="button" class="pri">Fertig</button></div>
+  <div class="og"><span class="ol">Filter</span><button id="fLate" type="button">Nur überfällige</button></div>
+  <div class="og"><span class="ol">Tags</span><div class="tagbar" id="tagbar"></div></div>
+  <div class="og"><span class="ol">Größe</span><div class="seg" role="group" aria-label="Größe"><button id="zOut" type="button" aria-label="Kleiner">−</button><span class="zl" id="zLbl">100 %</span><button id="zIn" type="button" aria-label="Größer">+</button></div></div>
+  <div class="og"><span class="ol">Design</span><div class="seg" id="themeSeg" role="group" aria-label="Design"></div></div>
+  <div class="og"><span class="ol">Teilen</span><button id="shareAll" type="button">Übersicht als Text teilen</button></div>
+</div>
 <main id="view"><p class="note">Vorgänge werden geladen …</p></main>
+<div class="fab" id="fab"><button id="speak" type="button" class="fabs" hidden></button><button id="add" class="pri fabm" type="button" aria-label="Neu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -411,9 +488,15 @@ function renderChrome(){
   const late=items.filter(isLate);
   const next=open.filter(v=>v.frist&&days(v.frist)<=0).sort(byDue)[0];
   document.getElementById("figs").replaceChildren(
-    h("div",{class:"fig"},h("b",null,open.length),h("span",null,"offen")),
-    h("div",{class:"fig"+(late.length?" alert":"")},h("b",null,late.length),h("span",null,"überfällig")),
-    h("div",{class:"fig"},h("b",null,next?fmt(next.frist):"–"),h("span",null,"nächste Frist")));
+    h("span",null,h("b",null,open.length)," offen"),
+    h("button",{type:"button",class:(late.length?"late":"")+(onlyLate?" on":""),"aria-pressed":onlyLate?"true":"false",title:"Nur überfällige zeigen",onclick:()=>{onlyLate=!onlyLate;render()}},h("b",null,late.length)," überfällig"),
+    next?h("span",null,"nächste Frist ",h("b",null,fmt(next.frist))):null);
+  const af=[];if(onlyLate)af.push(h("button",{type:"button",onclick:()=>{onlyLate=false;render()}},"Nur überfällige ×"));
+  for(const t of selTags)af.push(h("button",{type:"button",class:"chip",style:"--tc:"+hashC(t,TAGC),onclick:()=>{selTags=selTags.filter(x=>x!==t);store.set("tags",selTags);render()}},"# "+t+" ×"));
+  document.getElementById("activeF").replaceChildren(...af);
+  const nf=(onlyLate?1:0)+selTags.length;const on=document.getElementById("optsN");on.hidden=!nf;on.textContent=nf;
+  document.getElementById("fLate").classList.toggle("on",onlyLate);
+  renderThemeUi();
   const tags=allTags();
   selTags=selTags.filter(s=>tags.some(t=>t.name.toLowerCase()===s.toLowerCase()));
   const tb=document.getElementById("tagbar");
@@ -460,6 +543,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bellOpen){bellOpen=
 
 /* ---------- Bereiche (Tabs) ---------- */
 const MODES=[["board","Board"],["list","Liste"],["beschluesse","Beschlüsse"],["versammlung","Versammlung"],["auswertung","Auswertung"]];
+const SVGI=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const TABI={board:SVGI('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>'),
+  list:SVGI('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
+  beschluesse:SVGI('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/>'),
+  versammlung:SVGI('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c.6-.3 1.3-.5 2-.5 2.8 0 4 2.2 4 5"/>'),
+  auswertung:SVGI('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')};
 const TOPTAG="TOP Versammlung";
 const BST=[["Offen","--brick"],["In Umsetzung","--blue"],["Umgesetzt","--green"],["Aufgehoben","--gray"]];
 const bColor=s=>(BST.find(x=>x[0]===s)||BST[0])[1];
@@ -470,10 +559,11 @@ const eur=n=>typeof n==="number"&&isFinite(n)?n.toLocaleString("de-DE",{style:"c
 const isTop=v=>tagsOf(v).some(t=>t.toLowerCase()===TOPTAG.toLowerCase());
 function renderTabs(){
   const nb=beschluesse.filter(bOpen).length,nv=items.filter(isTop).length;
-  document.getElementById("tabs").replaceChildren(...MODES.map(([k,l])=>h("button",{type:"button",class:mode===k?"act":"","aria-pressed":mode===k?"true":"false",onclick:()=>{mode=k;store.set("mode",k);render();window.scrollTo(0,0)}},l,
-    k==="beschluesse"&&nb?h("span",{class:"n",style:"background:var(--muted)"},nb):null,k==="versammlung"&&nv?h("span",{class:"n",style:"background:var(--accent)"},nv):null)));
+  document.getElementById("tabs").replaceChildren(...MODES.map(([k,l])=>{const bt=h("button",{type:"button",class:mode===k?"act":"","aria-pressed":mode===k?"true":"false","aria-label":l,onclick:()=>{mode=k;store.set("mode",k);render();window.scrollTo(0,0)}},h("span",{class:"tl"},l),
+    k==="beschluesse"&&nb?h("span",{class:"n",style:"background:var(--muted)"},nb):null,k==="versammlung"&&nv?h("span",{class:"n",style:"background:var(--accent)"},nv):null);bt.insertAdjacentHTML("afterbegin",TABI[k]);return bt}));
   const boardish=mode==="board"||mode==="list";
-  document.querySelector(".bar").hidden=!boardish;document.getElementById("tagbar").hidden=!boardish;
+  document.querySelector(".bar").hidden=!boardish;document.getElementById("figs").hidden=!boardish;document.getElementById("activeF").hidden=!boardish;
+  document.getElementById("fab").hidden=!(boardish||mode==="beschluesse");document.getElementById("speak").hidden=!(boardish&&SR);
 }
 
 /* ---------- Beschlüsse ---------- */
@@ -995,9 +1085,26 @@ function open(id,opt){
 /* ---------- Bedienung ---------- */
 let qT=null;
 document.getElementById("q").addEventListener("input",e=>{clearTimeout(qT);qT=setTimeout(()=>{q=e.target.value.trim().toLowerCase();render()},120)});
-document.getElementById("fLate").addEventListener("click",e=>{onlyLate=!onlyLate;e.currentTarget.classList.toggle("on",onlyLate);render()});
-document.getElementById("add").addEventListener("click",()=>open(null));
-{const sp=document.getElementById("speak");if(SR){sp.hidden=false;sp.innerHTML=MIC+"Einsprechen";sp.addEventListener("click",()=>open(null,{dictate:true}))}}
+document.getElementById("fLate").addEventListener("click",()=>{onlyLate=!onlyLate;render()});
+/* Ansicht & Filter */
+const optsEl=document.getElementById("opts"),optsBg=document.getElementById("optsBg");
+const setOpts=o=>{optsEl.hidden=!o;optsBg.hidden=!o;if(o)document.getElementById("optsClose").focus()};
+document.getElementById("optsBtn").addEventListener("click",()=>setOpts(true));
+document.getElementById("optsClose").addEventListener("click",()=>setOpts(false));
+optsBg.addEventListener("click",()=>setOpts(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!optsEl.hidden)setOpts(false)});
+/* Design: Automatisch / Hell / Dunkel */
+const THEMES=[["auto","Auto"],["light","Hell"],["dark","Dunkel"]];
+let theme=store.get("theme","auto");
+const TI={auto:SVGI('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),light:SVGI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),dark:SVGI('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>')};
+function applyTheme(){const r=document.documentElement;if(theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",theme);
+  const bg=getComputedStyle(document.body).backgroundColor;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content",bg));renderThemeUi()}
+function renderThemeUi(){const b=document.getElementById("themeBtn");b.innerHTML=TI[theme];b.setAttribute("aria-label","Design: "+THEMES.find(t=>t[0]===theme)[1]+" – tippen zum Wechseln");b.title=b.getAttribute("aria-label");
+  document.getElementById("themeSeg").replaceChildren(...THEMES.map(([k,l])=>h("button",{type:"button",class:theme===k?"act":"","aria-pressed":theme===k?"true":"false",onclick:()=>{theme=k;store.set("theme",k);applyTheme()}},l)))}
+document.getElementById("themeBtn").addEventListener("click",()=>{const i=THEMES.findIndex(t=>t[0]===theme);theme=THEMES[(i+1)%3][0];store.set("theme",theme);applyTheme();flash("Design: "+THEMES.find(t=>t[0]===theme)[1])});
+applyTheme();
+document.getElementById("add").addEventListener("click",()=>{if(mode==="beschluesse")openBeschluss(null);else open(null)});
+{const sp=document.getElementById("speak");if(SR){sp.hidden=false;sp.innerHTML=MIC;sp.setAttribute("aria-label","Neuen Vorgang einsprechen");sp.title="Einsprechen";sp.addEventListener("click",()=>open(null,{dictate:true}))}}
 const setZoom=d=>{zi=Math.max(0,Math.min(ZOOMS.length-1,zi+d));store.set("zoom",zi);render()};
 document.getElementById("zOut").addEventListener("click",()=>setZoom(-1));
 document.getElementById("zIn").addEventListener("click",()=>setZoom(1));
@@ -1012,7 +1119,7 @@ view.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDef
 /* Drehen / Größe ändern: Liste neu aufbauen, Board behält Position */
 let rT=null;const onResize=()=>{clearTimeout(rT);rT=setTimeout(render,150)};
 window.addEventListener("resize",onResize);window.addEventListener("orientationchange",onResize);
-document.getElementById("shareAll").addEventListener("click",()=>{const list=visible();if(!list.length){flash("Keine Vorgänge zum Teilen");return}shareSheet(onlyLate||q||selTags.length?"Auswahl teilen ("+list.length+")":"Übersicht teilen",WEG+" – Vorgänge Stand "+fmtL(today()),listText(list))});
+document.getElementById("shareAll").addEventListener("click",()=>{setOpts(false);const list=visible();if(!list.length){flash("Keine Vorgänge zum Teilen");return}shareSheet(onlyLate||q||selTags.length?"Auswahl teilen ("+list.length+")":"Übersicht teilen",WEG+" – Vorgänge Stand "+fmtL(today()),listText(list))});
 
 /* ---------- Start ---------- */
 const CFG=window.APP_CONFIG||{};
