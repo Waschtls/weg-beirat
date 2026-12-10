@@ -487,12 +487,13 @@ function renderBeschluesse(){
       h("span",{class:"m"},
         bLate(b)?h("span",{class:"due late"},"Frist überschritten "+fmt(b.frist)):b.frist?h("span",{class:"due"},"Frist "+fmt(b.frist)):null,
         age!=null&&age>0?h("span",{class:"due"+(age>180?" late":"")},"seit "+age+" Tagen offen"):null,
-        v?h("span",{class:"vlink"},"→ Vorgang #"+v.nr+" "+(v.thema||"")):null))};
+        v?h("span",{class:"vlink"},"→ Vorgang #"+v.nr+" "+(v.thema||"")):null,
+        (b.anhaenge||[]).length?h("span",{class:"meta",style:"margin:0"},b.anhaenge.length+(b.anhaenge.length===1?" Anhang":" Anhänge")):null))};
   const groups=BST.map(([s])=>[s,beschluesse.filter(b=>b.status===s).sort((a,b)=>(a.frist||"9")<(b.frist||"9")?-1:1)]).filter(g=>g[1].length);
   view.replaceChildren(h("div",{class:"pg"},
     h("p",{class:"lead"},"Beschlüsse der Eigentümerversammlung und ihr Umsetzungsstand. Die Verwaltung muss Beschlüsse umsetzen (§ 27 WEG); hier behaltet ihr den Überblick. Tippe auf einen Beschluss, um ihn zu bearbeiten."),
     h("div",{class:"stats"},h("div",{class:"stat"},h("b",null,open),h("span",null,"offen oder in Umsetzung")),h("div",{class:"stat"+(late?" alert":"")},h("b",null,late),h("span",null,"Frist überschritten")),h("div",{class:"stat"},h("b",null,beschluesse.filter(b=>b.status==="Umgesetzt").length),h("span",null,"umgesetzt"))),
-    h("div",{class:"pgbar"},h("button",{type:"button",class:"pri",onclick:()=>openBeschluss(null)},"+ Beschluss"),h("button",{type:"button",onclick:()=>shareSheet("Umsetzungsstand teilen",WEG+" – Umsetzungsstand Beschlüsse "+fmtL(today()),beschlussText(beschluesse))},"Bericht teilen")),
+    h("div",{class:"pgbar"},h("button",{type:"button",class:"pri",onclick:()=>openBeschluss(null)},"+ Beschluss"),h("button",{type:"button",onclick:beschlussAusDatei},"+ Aus Foto oder Datei"),h("button",{type:"button",onclick:()=>shareSheet("Umsetzungsstand teilen",WEG+" – Umsetzungsstand Beschlüsse "+fmtL(today()),beschlussText(beschluesse))},"Bericht teilen")),
     ...(groups.length?groups.flatMap(([s,bs])=>[h("h2",null,s+" · "+bs.length),h("div",{class:"bcards"},bs.map(card))]):[h("p",{class:"note"},"Noch keine Beschlüsse erfasst.")])));
 }
 function beschlussText(list){
@@ -501,17 +502,58 @@ function beschlussText(list){
     for(const b of bs){const v=items.find(x=>x.id===b.vorgang_id);L.push("– "+bLabel(b)+": "+(b.titel||"")+(b.versammlung?" (Versammlung "+fmtL(b.versammlung)+")":"")+(b.frist?", Frist "+fmtL(b.frist)+(bLate(b)?" – überschritten":""):"")+(v&&v.stand?"\n   Stand: "+v.stand:b.notiz?"\n   Notiz: "+b.notiz:""))}L.push("")}
   return L.join("\n").trim();
 }
-function openBeschluss(id){
+/* Wiederverwendbares Anhang-Feld (Fotos/PDFs) */
+async function shrinkImg(file){try{const bmp=await createImageBitmap(file);const s=Math.min(1,2000/Math.max(bmp.width,bmp.height));if(s===1&&file.size<1.5e6)return file;const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.85))}catch(_){return file}}
+function attWidget({files,folder,onChange,label}){
+  const box=h("div",{class:"att"});let busy=0;
+  const inp=h("input",{type:"file",accept:"image/*,application/pdf",multiple:true,"aria-label":label||"Foto oder Dokument hinzufügen"});
+  inp.addEventListener("change",()=>{const fs=[...inp.files];inp.value="";upload(fs)});
+  async function upload(fs){
+    if(!fs.length)return;const dir=await folder();if(!dir){flash("Bitte zuerst einen Titel eingeben");return}
+    for(const file of fs){
+      if(file.size>15*1024*1024){flash((file.name||"Datei")+" ist zu groß (max. 15 MB)");continue}
+      busy++;draw();
+      const isImg=/^image\//.test(file.type);const blob=isImg&&!/heic|heif/i.test(file.type)?await shrinkImg(file):file;
+      const ext=blob.type==="image/jpeg"?"jpg":((file.name||"").split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5)||"bin";
+      const path=dir+"/"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+      const {error}=await sb.storage.from("anhaenge").upload(path,blob,{contentType:blob.type||file.type||"application/octet-stream",upsert:false});
+      busy--;
+      if(error){flash("Hochladen ging nicht: "+error.message);draw();continue}
+      files.push({name:(file.name||"Datei").slice(0,80),path,url:sb.storage.from("anhaenge").getPublicUrl(path).data.publicUrl,type:blob.type||file.type,size:blob.size,datum:today()});draw();onChange()}
+  }
+  function draw(){box.replaceChildren(...files.map((a,i)=>{const isImg=/^image\//.test(a.type||"");const u=safeUrl(a.url);
+      let armed=false;const rmb=h("button",{type:"button",class:"rmb","aria-label":"Anhang entfernen"},"×");
+      rmb.addEventListener("click",async e=>{e.preventDefault();e.stopPropagation();if(!armed){armed=true;rmb.textContent="?";setTimeout(()=>{armed=false;rmb.textContent="×"},3000);return}
+        const {error}=await sb.storage.from("anhaenge").remove([a.path]);if(error){flash("Entfernen ging nicht");return}files.splice(i,1);draw();onChange()});
+      return h("a",{class:"tile",href:u||"#",target:"_blank",rel:"noopener",title:a.name},isImg&&u?h("img",{src:u,alt:a.name,loading:"lazy"}):h("span",{class:"pdf"},h("b",null,(a.type||"").includes("pdf")?"PDF":"Datei"),a.name),rmb)}),
+    ...Array.from({length:busy},()=>h("div",{class:"busy"},"lädt …")),
+    h("label",{class:"add"},h("b",null,"+"),"Foto oder PDF",inp))}
+  draw();return {el:box,upload};
+}
+/* Neuer Beschluss direkt aus Foto/Datei (z. B. Protokollseite) */
+function beschlussAusDatei(){
+  const inp=h("input",{type:"file",accept:"image/*,application/pdf",multiple:true,style:"position:fixed;left:-9999px"});document.body.append(inp);
+  inp.addEventListener("change",async()=>{const fs=[...inp.files];inp.remove();if(!fs.length)return;
+    const base=(fs[0].name||"").replace(/\.[^.]+$/,"").replace(/^(IMG|DSC|PXL|Scan)[_-]?\d*$/i,"").trim();
+    const data={titel:base?"Neuer Beschluss – "+base.slice(0,60):"Neuer Beschluss aus Foto/Datei vom "+fmtL(today()),status:"Offen",jahr:new Date().getFullYear(),notiz:"Aus Foto/Datei angelegt – Titel, TOP und Wortlaut ergänzen."};
+    const {data:row,error}=await sb.from("beschluesse").insert(data).select("*").single();
+    if(error){flash("Anlegen ging nicht: "+error.message);return}
+    beschluesse.push(row);render();openBeschluss(row.id,{files:fs})},{once:true});
+  inp.click();
+}
+function openBeschluss(id,opt){
   const isNew=!id;const b=isNew?{status:"Offen",jahr:new Date().getFullYear()}:beschluesse.find(x=>x.id===id);if(!b)return;
   let curId=id||null,timer=null,saving=false,pending=false,status=b.status||"Offen";
   const st=h("span",{class:"save"},isNew?"Neu – wird automatisch gespeichert, sobald ein Titel da ist":"Gespeichert");
   const f={};const mark=()=>{st.textContent="Änderung …";st.className="save";clearTimeout(timer);timer=setTimeout(save,700)};
   const fld=(k,lab,type)=>{const el=type==="area"?h("textarea",{id:"b-"+k}):h("input",{id:"b-"+k,type:type||"text",inputmode:type==="number"?"numeric":null});el.value=b[k]??"";f[k]=el;el.addEventListener(type==="date"?"change":"input",mark);return h("div",null,h("label",{for:"b-"+k},lab),type==="area"||type==="text"||!type?withMic(el):el)};
   const pills=h("div",{class:"pills"},BST.map(([n,c])=>h("button",{type:"button",class:n===status?"sel":"",style:"--c:var("+c+")",onclick:e=>{status=n;[...pills.children].forEach(x=>x.classList.toggle("sel",x===e.currentTarget));mark()}},n)));
+  const batt=(Array.isArray(b.anhaenge)?b.anhaenge:[]).slice();
+  const AW=attWidget({files:batt,folder:async()=>{if(!curId)await save();return curId?"b/"+curId:null},onChange:()=>{clearTimeout(timer);save()}});
   const sel=h("select",{id:"b-vorgang"},h("option",{value:""},"– kein Vorgang –"),items.slice().sort((a,c)=>a.nr-c.nr).map(v=>h("option",{value:v.id},"#"+v.nr+" "+(v.thema||"")+" – "+(v.forderung||"").slice(0,50))));sel.value=b.vorgang_id||"";sel.addEventListener("change",mark);
   async function save(){
     if(saving){pending=true;return}clearTimeout(timer);
-    const data={jahr:f.jahr.value?parseInt(f.jahr.value,10)||null:null,versammlung:f.versammlung.value||null,top:f.top.value.trim(),titel:f.titel.value.trim(),inhalt:f.inhalt.value.trim(),status,frist:f.frist.value||null,vorgang_id:sel.value||null,notiz:f.notiz.value.trim()};
+    const data={jahr:f.jahr.value?parseInt(f.jahr.value,10)||null:null,versammlung:f.versammlung.value||null,top:f.top.value.trim(),titel:f.titel.value.trim(),inhalt:f.inhalt.value.trim(),status,frist:f.frist.value||null,vorgang_id:sel.value||null,notiz:f.notiz.value.trim(),anhaenge:batt.slice()};
     if(!curId&&!data.titel){st.textContent="Titel eingeben – dann wird gespeichert";return}
     saving=true;st.textContent="Speichert …";let error;
     if(!curId){const r=await sb.from("beschluesse").insert(data).select("id").single();error=r.error;if(!error){curId=r.data.id;beschluesse.push({...data,id:curId});delB.hidden=false}}
@@ -531,9 +573,11 @@ function openBeschluss(id){
     fld("titel","Titel"),fld("inhalt","Wortlaut / Inhalt","area"),
     h("label",{for:"b-vorgang"},"Zugehöriger Vorgang"),sel,
     fld("notiz","Notiz","area"),
+    h("label",null,"Fotos und Dokumente (z. B. Protokollauszug)"),AW.el,
     h("div",{class:"foot"},delB,h("div",{style:"display:flex;gap:8px"},goV,h("button",{type:"button",class:"pri",onclick:close},"Fertig"))));
   const sheet=h("div",{class:"sheet",onclick:e=>{if(e.target===sheet)close()}},panel);
-  sheet.addEventListener("keydown",e=>{if(e.key==="Escape")close()});document.body.append(sheet);if(isNew)f.titel.focus();
+  sheet.addEventListener("keydown",e=>{if(e.key==="Escape")close()});document.body.append(sheet);
+  if(opt&&opt.files&&opt.files.length){AW.upload(opt.files);f.titel.select()}else if(isNew)f.titel.focus();
 }
 
 /* ---------- Versammlung ---------- */
