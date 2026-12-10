@@ -440,16 +440,20 @@ function finishDictation(){if(!D)return;commitSession();D.btn&&D.btn.classList.r
 function stopDictation(){if(!D)return;const d=D;d.active=false;commitSession();try{d.r&&d.r.stop()}catch(_){}finishDictation()}
 function spawn(){
   const d=D;if(!d||!d.active)return;
-  const r=new SR();r.lang="de-DE";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;d.r=r;
-  r.onresult=e=>{if(D!==d||!d.active)return;let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+" ";t=t.replace(/\s+/g," ").trim();if(!t)return;d.got=true;d.session=t;showLive()};
+  const r=new SR();r.lang="de-DE";r.continuous=false;r.interimResults=true;r.maxAlternatives=1;d.r=r;
+  r.onresult=e=>{if(D!==d||!d.active||r===d.drop)return;let t="";for(let i=0;i<e.results.length;i++){const seg=e.results[i][0].transcript.replace(/\s+/g," ").trim();if(!seg)continue;const tl=t.toLowerCase(),sl=seg.toLowerCase();if(sl.startsWith(tl))t=seg;else if(!tl.endsWith(sl))t=joinT(t,seg)}t=dedupe(t);if(!t)return;d.got=true;d.session=t;showLive()};
   r.onerror=e=>{if(D!==d)return;if(e.error==="not-allowed"||e.error==="service-not-allowed"){d.active=false;flash("Mikrofon nicht erlaubt. Alternativ: ins Feld tippen und die Mikrofon-Taste der Tastatur nutzen.")}else if(e.error==="audio-capture"){d.active=false;flash("Kein Mikrofon verfügbar")}};
-  r.onend=()=>{if(D!==d)return;commitSession();if(d.active&&d.restarts<40){d.restarts++;setTimeout(()=>{if(D===d&&d.active){try{spawn()}catch(_){finishDictation()}}},150)}else finishDictation()};
+  r.onend=()=>{if(D!==d)return;if(r===d.drop){d.drop=null}else commitSession();if(d.active&&d.restarts<200){d.restarts++;setTimeout(()=>{if(D===d&&d.active){try{spawn()}catch(_){finishDictation()}}},150)}else finishDictation()};
   r.start();
 }
+/* doppelte Wortfolgen entfernen, z. B. "erneut erneut" oder wiederholte Satzteile */
+function dedupe(t){let w=t.split(" ");for(let n=Math.min(8,Math.floor(w.length/2));n>=1;n--){for(let i=0;i+2*n<=w.length;){const a=w.slice(i,i+n).join(" ").toLowerCase(),b=w.slice(i+n,i+2*n).join(" ").toLowerCase();if(a===b)w.splice(i+n,n);else i++}}return w.join(" ")}
+function onUserEdit(e){if(!D||e.target!==D.inp||!e.isTrusted)return;D.base=D.inp.value.trim();D.session="";D.drop=D.r;try{D.r&&D.r.abort()}catch(_){}const bar=document.getElementById("livebar");if(bar)bar.querySelector(".ltxt").textContent="Hört zu … (deine Änderung bleibt)"}
+document.addEventListener("input",onUserEdit,true);
 function startDictation(inp,btn){
   if(!SR)return;
   if(D){const same=D.btn===btn;stopDictation();if(same)return}
-  D={inp,btn,base:inp.value.trim(),session:"",active:true,restarts:0,got:false,r:null};
+  D={inp,btn,base:inp.value.trim(),session:"",active:true,restarts:0,got:false,r:null,drop:null};
   btn&&btn.classList.add("rec");showLive();
   const d=D;setTimeout(()=>{if(D===d&&!d.got)flash("Noch nichts gehört. Sprich ruhig weiter oder nutze die Mikrofon-Taste der Tastatur.")},6000);
   try{spawn()}catch(_){finishDictation();flash("Spracheingabe nicht verfügbar")}
