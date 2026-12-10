@@ -10,6 +10,7 @@ create table public.vorgaenge (
   stand text not null default '',
   quelle text not null default '',
   verlauf jsonb not null default '[]'::jsonb,
+  tags text[] not null default '{}',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

@@ -5,6 +5,10 @@ Läuft als Web-App auf GitHub Pages und lässt sich auf dem iPhone über Safari 
 
 ## Funktionen
 - Vorgänge als Karten in Spalten (Offen, In Arbeit, Entschieden, Beobachten, Erledigt), per Ziehen verschiebbar; am iPhone Karte kurz halten, dann ziehen
+- Board- und Listenansicht (Liste sortierbar nach Nr, Thema, Status, Frist)
+- Größer/kleiner zoomen (−/+, Zwei-Finger-Zoom am iPhone, Strg/⌘ + Mausrad), kompakte Karten bei kleinem Zoom
+- Tags je Vorgang, Filterleiste mit allen Tags
+- Responsiv im Hoch- und Querformat
 - Eigene Spalten anlegen, umbenennen, einfärben, verschieben, löschen (nur leere)
 - Frist, Zuständigkeit, Stand, Quelle und Verlauf je Vorgang; überfällige Fristen rot
 - Teilen einzelner Vorgänge oder der (gefilterten) Übersicht: iPhone-Teilen-Menü, Text kopieren, WhatsApp, E-Mail
@@ -15,7 +19,7 @@ Läuft als Web-App auf GitHub Pages und lässt sich auf dem iPhone über Safari 
 - `config.js` – Supabase-URL und publishable Key
 - `vendor/supabase.js` – Supabase-JS-Client
 - `sw.js`, `manifest.webmanifest`, `icons/` – PWA
-- Datenbank: Supabase-Projekt `weg-beirat` (eu-central-1), Tabellen `vorgaenge` und `board_config`, Schema in `supabase/schema.sql`
+- Datenbank: Supabase-Projekt `weg-beirat` (eu-central-1), Tabellen `vorgaenge` (inkl. `tags text[]`) und `board_config`, Schema in `supabase/schema.sql`
 
 ## Pflege durch Claude
 Die geplante Aufgabe „WEG Abendcheck“ wertet jeden Abend das Beirats-Postfach aus und schreibt neuen Stand direkt in die Tabelle `vorgaenge`.
