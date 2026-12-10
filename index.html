@@ -166,6 +166,19 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px;font-wei
 .log li::after{content:"";position:absolute;left:7px;top:18px;bottom:0;width:1px;background:var(--line)}
 .log li:last-child::after{display:none}
 .log li b{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.log li.lv{cursor:pointer;border-radius:8px}
+.log li.lv:hover{background:var(--col)}
+.log li.vedit{display:flex;flex-direction:column;gap:8px;background:var(--col);border-radius:12px;padding:10px 10px 10px 20px;margin-bottom:10px}
+.log li.vedit::after{display:none}
+.vnew{display:flex;flex-direction:column;gap:8px}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;align-items:center}
+.vedit .vrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.vbtn{display:flex;justify-content:space-between;gap:8px}
+.save{display:block;font-size:12.5px;color:var(--muted);margin:-6px 0 4px}
+.save.ok{color:var(--green)}
+.save.err{color:var(--red)}
+.vhint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+@media(max-width:420px){.vnew .vrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vnew .vrow button{grid-column:1/-1}}
 .foot{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}
 .danger{color:var(--red)}
 .share pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--col);border-radius:12px;padding:14px;font:13.5px/1.5 "Geist",system-ui,sans-serif;max-height:42vh;overflow-y:auto;margin:0 0 14px;user-select:text;-webkit-user-select:text}
@@ -239,6 +252,10 @@ const isLate=v=>v.frist&&v.status!=="Erledigt"&&v.status!=="Beobachten"&&days(v.
 const initials=s=>{const w=(s||"").replace(/\(.*?\)/g," ").split(/[\s\/,;]+/).filter(x=>/^[A-Za-zÄÖÜäöü]/.test(x)&&!/^(Fa\.?|Frau|Herr|und)$/i.test(x));return((w[0]||"?")[0]+((w[1]||"")[0]||"")).toUpperCase()};
 const hashC=(s,arr)=>{let n=0;for(const ch of (s||"").toLowerCase())n=(n*31+ch.charCodeAt(0))>>>0;return arr[n%arr.length]};
 const tagsOf=v=>Array.isArray(v.tags)?v.tags:[];
+const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const ent=(text,quelle,datum)=>({datum:datum||today(),zeit:nowT(),text,quelle:quelle||"Eigene Notiz"});
+const sortV=a=>(a||[]).slice().sort((x,y)=>((x.datum||"")+" "+(x.zeit||"")).localeCompare((y.datum||"")+" "+(y.zeit||"")));
+const QUELLEN=["Eigene Notiz","Eingesprochen","Telefonat","Termin vor Ort","Mail WK","casavi","Mail an Verwaltung","Beiratsabstimmung","Eigentümerversammlung"];
 const allTags=()=>{const m=new Map();for(const v of items)for(const t of tagsOf(v)){const k=t.toLowerCase();if(!m.has(k))m.set(k,{name:t,n:0});m.get(k).n++}return[...m.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,"de"))};
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="style")e.setAttribute("style",v);else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:String(c))}return e}
 const chip=(t,extra)=>h("span",{class:"chip",style:"--tc:"+hashC(t,TAGC)},t,extra||null);
@@ -385,7 +402,7 @@ function drag(el,v){
   const up=async()=>{clearTimeout(timer);if(!start)return;const wasDrag=!!ghost;start=null;
     if(!wasDrag){open(v.id);return}
     ghost.remove();ghost=null;el.classList.remove("lift");if(target){target.classList.remove("hot");const s=target.dataset.status;target=null;
-      if(s&&s!==colOf(v))await update(v.id,{status:s,verlauf:[...(v.verlauf||[]),{datum:today(),text:"Status → "+s}]})}};
+      if(s&&s!==colOf(v))await update(v.id,{status:s,verlauf:sortV([...(v.verlauf||[]),ent("Status → "+s,"App")])})}};
   el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);
   el.addEventListener("pointercancel",()=>{clearTimeout(timer);start=null;if(ghost){ghost.remove();ghost=null;el.classList.remove("lift")}if(target){target.classList.remove("hot");target=null}});
   el.addEventListener("contextmenu",e=>e.preventDefault());
@@ -399,7 +416,7 @@ function vText(v){
   if(tagsOf(v).length)L.push("Tags: "+tagsOf(v).join(", "));
   if(v.stand)L.push("Stand: "+v.stand);
   if(v.quelle)L.push("Quelle: "+v.quelle);
-  if((v.verlauf||[]).length){L.push("","Verlauf:");for(const l of v.verlauf)L.push("– "+fmtL(l.datum)+": "+l.text)}
+  if((v.verlauf||[]).length){L.push("","Verlauf:");for(const l of sortV(v.verlauf))L.push("– "+fmtL(l.datum)+(l.zeit?" "+l.zeit:"")+(l.quelle?" ("+l.quelle+")":"")+": "+l.text)}
   return L.join("\n")+"\n\n"+WEG+" · Verwaltungsbeirat";
 }
 function listText(list){
@@ -433,15 +450,15 @@ let D=null;
 const joinT=(a,b)=>!b?a:!a?b:(/\s$/.test(a)?a+b:a+" "+b);
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
 function liveBar(){let el=document.getElementById("livebar");if(!el){el=h("div",{id:"livebar",class:"livebar",role:"status"},h("span",{class:"ldot"}),h("span",{class:"ltxt"},"Hört zu …"),h("button",{type:"button",class:"pri",onclick:()=>stopDictation()},"Fertig"));document.body.append(el)}return el}
-function showLive(){if(!D)return;D.inp.value=joinT(D.base,cap(D.session));D.inp.scrollTop=D.inp.scrollHeight;
+function showLive(){if(!D)return;D.inp.value=joinT(D.base,cap(D.session));D.inp.dispatchEvent(new Event("input",{bubbles:true}));D.inp.scrollTop=D.inp.scrollHeight;
   const bar=liveBar();bar.querySelector(".ltxt").textContent=D.session?cap(D.session):(D.base?"Hört zu … (weitersprechen)":"Hört zu …")}
 function commitSession(){if(D&&D.session){D.base=joinT(D.base,cap(D.session));D.session="";D.inp.value=D.base}}
-function finishDictation(){if(!D)return;commitSession();D.btn&&D.btn.classList.remove("rec");D=null;const bar=document.getElementById("livebar");if(bar)bar.remove()}
+function finishDictation(){if(!D)return;commitSession();D.btn&&D.btn.classList.remove("rec");const di=D.inp;D=null;di.dispatchEvent(new Event("input",{bubbles:true}));di.dispatchEvent(new Event("dictationend"));const bar=document.getElementById("livebar");if(bar)bar.remove()}
 function stopDictation(){if(!D)return;const d=D;d.active=false;commitSession();try{d.r&&d.r.stop()}catch(_){}finishDictation()}
 function spawn(){
   const d=D;if(!d||!d.active)return;
   const r=new SR();r.lang="de-DE";r.continuous=false;r.interimResults=true;r.maxAlternatives=1;d.r=r;
-  r.onresult=e=>{if(D!==d||!d.active||r===d.drop)return;let t="";for(let i=0;i<e.results.length;i++){const seg=e.results[i][0].transcript.replace(/\s+/g," ").trim();if(!seg)continue;const tl=t.toLowerCase(),sl=seg.toLowerCase();if(sl.startsWith(tl))t=seg;else if(!tl.endsWith(sl))t=joinT(t,seg)}t=dedupe(t);if(!t)return;d.got=true;d.session=t;showLive()};
+  r.onresult=e=>{if(D!==d||!d.active||r===d.drop)return;let t="";for(let i=0;i<e.results.length;i++){const seg=e.results[i][0].transcript.replace(/\s+/g," ").trim();if(!seg)continue;const tl=t.toLowerCase(),sl=seg.toLowerCase();if(sl.startsWith(tl))t=seg;else if(!tl.endsWith(sl))t=joinT(t,seg)}t=dedupe(t);if(!t)return;d.got=true;d.session=t;d.inp.dataset.spoken="1";showLive()};
   r.onerror=e=>{if(D!==d)return;if(e.error==="not-allowed"||e.error==="service-not-allowed"){d.active=false;flash("Mikrofon nicht erlaubt. Alternativ: ins Feld tippen und die Mikrofon-Taste der Tastatur nutzen.")}else if(e.error==="audio-capture"){d.active=false;flash("Kein Mikrofon verfügbar")}};
   r.onend=()=>{if(D!==d)return;if(r===d.drop){d.drop=null}else commitSession();if(d.active&&d.restarts<200){d.restarts++;setTimeout(()=>{if(D===d&&d.active){try{spawn()}catch(_){finishDictation()}}},150)}else finishDictation()};
   r.start();
@@ -464,40 +481,85 @@ const withMic=inp=>SR?h("div",{class:"fw"},inp,micBtn(inp)):inp;
 /* ---------- Detailansicht ---------- */
 function open(id,opt){
   const isNew=!id;const v=isNew?{status:COLS[0][0],verlauf:[],tags:selTags.slice(),nr:Math.max(0,...items.map(x=>x.nr||0))+1}:items.find(x=>x.id===id);if(!v)return;
+  let curId=id||null,saving=false,pending=false,timer=null,dirty=false;
+  const stEl=h("span",{class:"save"},isNew?"Neu – wird automatisch gespeichert":"Gespeichert");
+  const setSt=(t,cls)=>{stEl.textContent=t;stEl.className="save"+(cls?" "+cls:"")};
+  const markDirty=(now)=>{dirty=true;setSt("Änderung …");clearTimeout(timer);timer=setTimeout(persist,now?0:800)};
   const f={};
-  const field=(key,lab,type)=>{const inp=type==="area"?h("textarea",{id:"f-"+key}):h("input",{id:"f-"+key,type:type||"text"});inp.value=v[key]??"";f[key]=inp;return h("div",null,h("label",{for:"f-"+key},lab),type==="date"?inp:withMic(inp))};
+  const field=(key,lab,type)=>{const inp=type==="area"?h("textarea",{id:"f-"+key}):h("input",{id:"f-"+key,type:type||"text"});inp.value=v[key]??"";f[key]=inp;
+    inp.addEventListener(type==="date"?"change":"input",()=>markDirty());return h("div",null,h("label",{for:"f-"+key},lab),type==="date"?inp:withMic(inp))};
   let status=colOf(v);
-  const pills=h("div",{class:"pills"},COLS.map(([n,c])=>h("button",{type:"button",class:n===status?"sel":"",style:"--c:var("+c+")",onclick:e=>{status=n;[...pills.children].forEach(b=>b.classList.toggle("sel",b===e.currentTarget))}},n)));
+  /* Verlauf-Zustand vorab, damit Statuswechsel dort landen */
+  let vl=sortV(v.verlauf),editIdx=-1;
+  const pills=h("div",{class:"pills"},COLS.map(([n,c])=>h("button",{type:"button",class:n===status?"sel":"",style:"--c:var("+c+")",onclick:e=>{if(n===status)return;status=n;[...pills.children].forEach(b=>b.classList.toggle("sel",b===e.currentTarget));if(curId){vl=sortV([...vl,ent("Status → "+n,"App")]);drawLog()}markDirty(true)}},n)));
   /* Tags */
   let tags=tagsOf(v).slice();
   const tagIn=h("input",{id:"f-tags",type:"text",maxlength:"24",placeholder:tags.length?"":"Tag eingeben, Enter",autocomplete:"off","aria-label":"Tag hinzufügen"});
   const tagBox=h("div",{class:"tagedit",onclick:()=>tagIn.focus()});
   const sugg=h("div",{class:"sugg"});
-  const addTag=raw=>{const t=raw.replace(/^#/,"").replace(/,/g," ").trim().slice(0,24);if(!t)return;if(!tags.some(x=>x.toLowerCase()===t.toLowerCase())){const known=allTags().find(x=>x.name.toLowerCase()===t.toLowerCase());tags.push(known?known.name:t)}tagIn.value="";drawTags()};
-  const drawTags=()=>{tagBox.replaceChildren(...tags.map(t=>chip(t,h("button",{type:"button","aria-label":"Tag "+t+" entfernen",onclick:e=>{e.stopPropagation();tags=tags.filter(x=>x!==t);drawTags()}},"×"))),tagIn);
+  const addTag=raw=>{const t=raw.replace(/^#/,"").replace(/,/g," ").trim().slice(0,24);if(!t)return;if(!tags.some(x=>x.toLowerCase()===t.toLowerCase())){const known=allTags().find(x=>x.name.toLowerCase()===t.toLowerCase());tags.push(known?known.name:t);markDirty()}tagIn.value="";drawTags()};
+  const drawTags=()=>{tagBox.replaceChildren(...tags.map(t=>chip(t,h("button",{type:"button","aria-label":"Tag "+t+" entfernen",onclick:e=>{e.stopPropagation();tags=tags.filter(x=>x!==t);drawTags();markDirty()}},"×"))),tagIn);
     const qv=tagIn.value.trim().toLowerCase();
     sugg.replaceChildren(...allTags().filter(x=>!tags.some(t=>t.toLowerCase()===x.name.toLowerCase())&&(!qv||x.name.toLowerCase().includes(qv))).slice(0,10).map(x=>h("button",{type:"button",class:"chip",style:"--tc:"+hashC(x.name,TAGC),onclick:()=>addTag(x.name)},"+ "+x.name)))};
-  tagIn.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();addTag(tagIn.value)}else if(e.key==="Backspace"&&!tagIn.value&&tags.length){tags.pop();drawTags()}});
+  tagIn.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();addTag(tagIn.value)}else if(e.key==="Backspace"&&!tagIn.value&&tags.length){tags.pop();drawTags();markDirty()}});
   tagIn.addEventListener("input",()=>{if(tagIn.value.includes(","))addTag(tagIn.value);else drawTags()});
   tagIn.addEventListener("blur",()=>{if(tagIn.value.trim())addTag(tagIn.value)});
   drawTags();
-  const log=h("ul",{class:"log"},[...(v.verlauf||[])].reverse().map(l=>h("li",null,h("b",null,fmtL(l.datum)),l.text)));
-  const logIn=h("input",{placeholder:"Neue Notiz, z. B. Anruf mit Frau Schmid",id:"f-log"});
-  const close=()=>{stopDictation();sheet.remove()};
-  const doSave=async()=>{stopDictation();
-    if(tagIn.value.trim())addTag(tagIn.value);
-    const data={thema:f.thema.value.trim(),forderung:f.forderung.value.trim(),frist:f.frist.value||null,zustaendig:f.zustaendig.value.trim(),stand:f.stand.value.trim(),quelle:f.quelle.value.trim(),status,tags};
-    const verlauf=[...(v.verlauf||[])];if(!isNew&&status!==colOf(v))verlauf.push({datum:today(),text:"Status → "+status});if(logIn.value.trim())verlauf.push({datum:today(),text:logIn.value.trim()});
-    if(isNew&&!verlauf.length)verlauf.push({datum:today(),text:"Vorgang angelegt"});
-    data.verlauf=verlauf;
-    if(isNew){data.nr=v.nr;const {error}=await sb.from("vorgaenge").insert(data);if(error){flash("Speichern ging nicht: "+error.message);return}scheduleLoad()}
-    else if(!(await update(id,data)))return;
-    close()};
-  let armed=false;const del=h("button",{type:"button",class:"danger",onclick:async e=>{if(!armed){armed=true;e.currentTarget.textContent="Wirklich löschen?";return}const {error}=await sb.from("vorgaenge").delete().eq("id",id);if(error){flash("Löschen ging nicht");return}items=items.filter(x=>x.id!==id);render();close()}},"Löschen");
-  const shareBtn=isNew?null:h("button",{type:"button",onclick:()=>shareSheet("Vorgang #"+v.nr+" teilen",WEG+" – Vorgang #"+v.nr+" "+(v.thema||""),vText(v))},"Teilen");
+  /* Verlauf: jeder Eintrag mit Datum, Uhrzeit, Quelle und Text – alles bearbeitbar, wird automatisch gespeichert */
+  const qList=h("datalist",{id:"quellen"},[...new Set([...QUELLEN,...items.flatMap(x=>(x.verlauf||[]).map(e=>e.quelle).filter(Boolean))])].slice(0,30).map(q=>h("option",{value:q})));
+  const logIn=h("textarea",{placeholder:"Neuer Eintrag, z. B. Anruf mit Frau Schmid",id:"f-log",rows:"2"});
+  const logDate=h("input",{type:"date",id:"f-logd","aria-label":"Datum des Eintrags"});logDate.value=today();
+  const logSrc=h("input",{type:"text",id:"f-logq",list:"quellen","aria-label":"Quelle des Eintrags",placeholder:"Quelle"});logSrc.value="Eigene Notiz";
+  const addEntry=()=>{const t=logIn.value.trim();if(!t)return false;let q=logSrc.value.trim()||"Eigene Notiz";if(q==="Eigene Notiz"&&logIn.dataset.spoken)q="Eingesprochen";
+    vl=sortV([...vl,ent(t,q,logDate.value||today())]);logIn.value="";delete logIn.dataset.spoken;logSrc.value="Eigene Notiz";logDate.value=today();editIdx=-1;drawLog();markDirty(true);return true};
+  /* Eintrag wird übernommen, wenn man das Feld verlässt oder das Einsprechen beendet */
+  
+  logIn.addEventListener("dictationend",()=>addEntry());
+  /* Neuer Eintrag wird übernommen, sobald man den Eingabebereich (Text, Datum, Quelle) verlässt */
+  const vnewEl=h("div",{class:"vnew"},withMic(logIn),h("div",{class:"vrow"},logDate,logSrc,h("button",{type:"button",onclick:()=>addEntry()},"+ Eintrag")));
+  vnewEl.addEventListener("focusout",e=>{if(e.relatedTarget&&vnewEl.contains(e.relatedTarget))return;if(D&&D.inp===logIn)return;setTimeout(()=>{if(!vnewEl.contains(document.activeElement))addEntry()},0)});
+  const log=h("ul",{class:"log"});
+  const editLi=(l,i)=>{
+    const d=h("input",{type:"date","aria-label":"Datum"});d.value=l.datum||"";d.addEventListener("change",()=>{l.datum=d.value||today();markDirty()});
+    const z=h("input",{type:"time","aria-label":"Uhrzeit"});z.value=l.zeit||"";z.addEventListener("change",()=>{l.zeit=z.value;markDirty()});
+    const qq=h("input",{type:"text",list:"quellen","aria-label":"Quelle",placeholder:"Quelle"});qq.value=l.quelle||"";qq.addEventListener("input",()=>{l.quelle=qq.value;markDirty()});
+    const tx=h("textarea",{rows:"2","aria-label":"Text"});tx.value=l.text||"";tx.addEventListener("input",()=>{l.text=tx.value;markDirty()});
+    let armed=false;
+    return h("li",{class:"vedit"},h("div",{class:"vrow"},d,z),qq,withMic(tx),
+      h("div",{class:"vbtn"},h("button",{type:"button",class:"danger",onclick:e=>{if(!armed){armed=true;e.currentTarget.textContent="Wirklich entfernen?";return}vl.splice(i,1);editIdx=-1;drawLog();markDirty(true)}},"Entfernen"),
+        h("button",{type:"button",class:"pri",onclick:()=>{stopDictation();l.text=(l.text||"").trim();if(!l.text)vl.splice(i,1);vl=sortV(vl);editIdx=-1;drawLog();markDirty(true)}},"Fertig")))};
+  const drawLog=()=>{log.replaceChildren(...vl.map((l,i)=>[l,i]).reverse().map(([l,i])=>i===editIdx?editLi(l,i):
+    h("li",{class:"lv",tabindex:"0",role:"button","aria-label":"Eintrag bearbeiten",onclick:()=>{stopDictation();editIdx=i;drawLog()},onkeydown:e=>{if(e.key==="Enter"){editIdx=i;drawLog()}}},
+      h("b",null,[l.datum?fmtL(l.datum):"",l.zeit||"",l.quelle||""].filter(Boolean).join(" · ")),l.text)))};
+  drawLog();
+  /* Automatisch speichern */
+  async function persist(){
+    if(saving){pending=true;return}
+    clearTimeout(timer);
+    const data={thema:f.thema.value.trim(),forderung:f.forderung.value.trim(),frist:f.frist.value||null,zustaendig:f.zustaendig.value.trim(),stand:f.stand.value.trim(),quelle:f.quelle.value.trim(),status,tags:tags.slice(),verlauf:sortV(vl.filter(e=>(e.text||"").trim()))};
+    if(!curId&&!data.thema&&!data.forderung){setSt("Thema oder Forderung eingeben – dann wird gespeichert");return}
+    saving=true;dirty=false;setSt("Speichert …");
+    let ok=true;
+    if(!curId){if(!data.verlauf.length){data.verlauf=[ent("Vorgang angelegt","App")];vl=data.verlauf.slice();drawLog()}data.nr=v.nr;
+      const {data:row,error}=await sb.from("vorgaenge").insert(data).select("id").single();
+      if(error){ok=false;flash("Speichern ging nicht: "+error.message)}else{curId=row.id;items.push({...data,id:curId});render();hdr.textContent="#"+v.nr+" · neu angelegt";del.hidden=false;shareBtn.hidden=false}}
+    else ok=await update(curId,data);
+    saving=false;
+    if(!ok){dirty=true;setSt("Nicht gespeichert – erneuter Versuch …","err");clearTimeout(timer);timer=setTimeout(persist,4000);return}
+    setSt("Gespeichert ✓","ok");
+    if(pending||dirty){pending=false;persist()}
+  }
+  const close=()=>{stopDictation();if(logIn.value.trim())addEntry();if(tagIn.value.trim())addTag(tagIn.value);if(dirty||timer){clearTimeout(timer);persist()}sheet.remove();window.removeEventListener("pagehide",flushNow)};
+  const flushNow=()=>{if(dirty)persist()};
+  window.addEventListener("pagehide",flushNow);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushNow()},{once:true});
+  let armed=false;const del=h("button",{type:"button",class:"danger",hidden:!curId,onclick:async e=>{if(!armed){armed=true;e.currentTarget.textContent="Wirklich löschen?";return}clearTimeout(timer);dirty=false;const {error}=await sb.from("vorgaenge").delete().eq("id",curId);if(error){flash("Löschen ging nicht");return}items=items.filter(x=>x.id!==curId);render();stopDictation();sheet.remove()}},"Löschen");
+  const shareBtn=h("button",{type:"button",hidden:!curId,onclick:()=>{const cur={...v,thema:f.thema.value,forderung:f.forderung.value,frist:f.frist.value||null,zustaendig:f.zustaendig.value,stand:f.stand.value,quelle:f.quelle.value,status,tags,verlauf:vl};shareSheet("Vorgang #"+v.nr+" teilen",WEG+" – Vorgang #"+v.nr+" "+(cur.thema||""),vText(cur))}},"Teilen");
+  const hdr=h("span",null,isNew?"Neuer Vorgang":"#"+v.nr+" · "+(v.thema||"")+(v.updated_at?" · geändert "+fmtL(v.updated_at):""));
   const panel=h("div",{class:"panel",role:"dialog","aria-modal":"true","aria-label":"Vorgang"},
-    h("div",{class:"ph"},h("span",null,isNew?"Neuer Vorgang":"#"+v.nr+" · "+(v.thema||"")+(v.updated_at?" · geändert "+fmtL(v.updated_at):"")),h("div",{class:"acts"},shareBtn,h("button",{type:"button",onclick:close},"Schließen"))),
+    h("div",{class:"ph"},hdr,h("div",{class:"acts"},shareBtn,h("button",{type:"button",class:"pri",onclick:close},"Fertig"))),
     h("h2",null,isNew?"Neuer Vorgang":v.forderung||v.thema),
+    stEl,
     SR?null:h("p",{class:"hint"},"Einsprechen: Tippe in ein Feld und nutze die Mikrofon-Taste der iPhone-Tastatur."),
     h("label",null,"Status"),pills,
     h("div",{class:"row2"},field("thema","Thema"),field("frist","Frist","date")),
@@ -506,8 +568,10 @@ function open(id,opt){
     field("zustaendig","Zuständig"),
     field("stand","Stand / letzte Rückmeldung","area"),
     field("quelle","Quelle"),
-    h("label",{for:"f-log"},"Verlauf"),withMic(logIn),log,
-    h("div",{class:"foot"},isNew?h("span"):del,h("div",{style:"display:flex;gap:8px"},h("button",{type:"button",onclick:close},"Abbrechen"),h("button",{type:"button",class:"pri",onclick:doSave},"Speichern"))));
+    h("label",{for:"f-log"},"Verlauf"),qList,
+    vnewEl,
+    h("p",{class:"vhint"},"Tippe auf einen Eintrag, um Datum, Uhrzeit, Quelle oder Text zu ändern. Alles wird automatisch gespeichert."),log,
+    h("div",{class:"foot"},del,h("button",{type:"button",class:"pri",onclick:close},"Fertig")));
   const sheet=h("div",{class:"sheet",onclick:e=>{if(e.target===sheet)close()}},panel);
   sheet.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
   document.body.append(sheet);
