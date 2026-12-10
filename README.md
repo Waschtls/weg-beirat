@@ -8,6 +8,7 @@ Läuft als Web-App auf GitHub Pages und lässt sich auf dem iPhone über Safari 
 - Board- und Listenansicht (Liste sortierbar nach Nr, Thema, Status, Frist)
 - Größer/kleiner zoomen (−/+, Zwei-Finger-Zoom am iPhone, Strg/⌘ + Mausrad), kompakte Karten bei kleinem Zoom
 - Spracheingabe: „Einsprechen“ legt einen neuen Vorgang per Diktat an, Mikrofon-Knopf in jedem Textfeld (Web Speech API, Deutsch); ohne Browser-Unterstützung Diktat über die iPhone-Tastatur
+- Glocke oben rechts mit Zahl: Vorgänge, die der Abendcheck neu angelegt oder ergänzt hat; Antippen springt zum Vorgang
 - Tags je Vorgang, Filterleiste mit allen Tags
 - Responsiv im Hoch- und Querformat
 - Eigene Spalten anlegen, umbenennen, einfärben, verschieben, löschen (nur leere)

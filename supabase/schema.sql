@@ -21,3 +21,15 @@ create table public.board_config (
 );
 -- RLS aktiv, Policies erlauben anon/authenticated lesen und schreiben (App ohne Login).
 -- Realtime: beide Tabellen in der Publication supabase_realtime.
+
+-- Hinweise für die Glocke: vom Abendcheck automatisch eingearbeitete Änderungen
+create table public.neuigkeiten (
+  id bigint generated always as identity primary key,
+  vorgang_id text references public.vorgaenge(id) on delete cascade,
+  nr integer,
+  art text not null default 'update' check (art in ('neu','update')),
+  text text not null default '',
+  quelle text not null default '',
+  gelesen boolean not null default false,
+  created_at timestamptz not null default now()
+);
