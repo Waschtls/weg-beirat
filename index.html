@@ -309,8 +309,8 @@ select{width:100%}
 .toast.act button{min-height:32px;padding:4px 12px;background:transparent;color:inherit;border:1px solid currentColor;font-size:13.5px}
 .duph{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--accent) 8%,var(--card));border-radius:12px;padding:8px 10px;margin:4px 0 6px}
 .duph .chip{min-height:30px;cursor:pointer}
-.mlist{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:52vh;overflow-y:auto}
-.mitem,.mopt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);white-space:normal;min-height:0;font-weight:400}
+.mlist{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mitem,.mopt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);white-space:normal;min-height:0;height:auto;flex:none;font-weight:400;-webkit-appearance:none;appearance:none}
 .mitem .k,.mopt .k{display:block;font-size:12.5px;color:var(--muted)}
 .mitem .t,.mopt .t{display:block;font-weight:600;font-size:14.5px;line-height:1.35;margin-top:2px}
 .mopt .x{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
