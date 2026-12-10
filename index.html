@@ -143,14 +143,17 @@ button.on{background:var(--redbg);color:var(--red);border-color:color-mix(in srg
   .board{grid-auto-columns:minmax(250px,32%);scroll-snap-type:x proximity}
   .col{min-height:0}
 }
-.sheet{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,#000 35%,transparent);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:flex;justify-content:flex-end}
-.panel{background:var(--bg);width:min(560px,100%);height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px max(22px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 22px;padding-top:calc(18px + env(safe-area-inset-top,0px));box-shadow:-12px 0 40px rgba(0,0,0,.12)}
+.sheet{position:fixed;inset:0;z-index:60;overflow:hidden;background:color-mix(in srgb,#000 35%,transparent);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:flex;justify-content:flex-end}
+.panel{background:var(--bg);width:min(560px,100%);max-width:100vw;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch;padding:18px max(22px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 22px;padding-top:calc(18px + env(safe-area-inset-top,0px));box-shadow:-12px 0 40px rgba(0,0,0,.12)}
 .panel.center{margin:auto;height:auto;max-height:90%;border-radius:18px;width:min(520px,calc(100% - 24px));padding-top:18px}
 .panel h2{font-size:22px;letter-spacing:-.02em;margin:4px 0 14px;line-height:1.2;font-weight:650}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:13px}
 .ph .acts{display:flex;gap:6px}
 label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px;font-weight:500}
-.panel input,.panel textarea{width:100%}
+.panel input,.panel textarea,.panel select{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.panel>*{max-width:100%;min-width:0}
+.panel .log li,.panel .meta,.panel .duph,.panel h2{overflow-wrap:anywhere}
+.panel input[type=date],.panel input[type=time]{-webkit-appearance:none;appearance:none;display:block}
 .panel textarea{min-height:76px;resize:vertical}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
@@ -472,6 +475,8 @@ function jumpLinks(e){const out=[];const q=(e.quelle||"").toLowerCase();
   return out.length?h("div",{class:"jumps"},out.map(([t,u])=>h("a",{href:u,target:"_blank",rel:"noopener",onclick:ev=>ev.stopPropagation()},t+" ↗"))):null}
 const QUELLEN=["Eigene Notiz","Eingesprochen","Telefonat","Termin vor Ort","Mail WK","casavi","Mail an Verwaltung","Beiratsabstimmung","Eigentümerversammlung"];
 const allTags=()=>{const m=new Map();for(const v of items)for(const t of tagsOf(v)){const k=t.toLowerCase();if(!m.has(k))m.set(k,{name:t,n:0});m.get(k).n++}return[...m.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,"de"))};
+/* leere Werte (null/false) nie als Text "null" einfügen */
+for(const m of ["replaceChildren","append"]){const o=Element.prototype[m];Element.prototype[m]=function(...a){return o.apply(this,a.flat().filter(x=>x!=null&&x!==false))}}
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="style")e.setAttribute("style",v);else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:String(c))}return e}
 const chip=(t,extra)=>h("span",{class:"chip",style:"--tc:"+hashC(t,TAGC)},t,extra||null);
 function flash(t){const n=h("div",{class:"toast",role:"status"},t);document.body.append(n);setTimeout(()=>n.remove(),3200)}
