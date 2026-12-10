@@ -15,6 +15,7 @@ Läuft als Web-App auf GitHub Pages und lässt sich auf dem iPhone über Safari 
 - Versammlung: Vorgänge vormerken, Beschlussvorschläge, Antragsliste samt Bericht zu offenen Beschlüssen teilen
 - Auswertung: Antwortzeiten der Verwaltung, unbeantwortete Anfragen, überschrittene Fristen, Verlauf je Monat
 - Je Vorgang: Angebotsvergleich (günstigstes markiert, Empfehlung des Beirats) und Fotos/PDFs (Supabase Storage, Bucket `anhaenge`)
+- Zusammenführen: im Vorgang „Zusammenführen …“ oder in der Liste „Auswählen“; Verlauf, Tags, Angebote, Anhänge, Beschlüsse wandern in den bleibenden Vorgang, der andere wird ausgeblendet (`merged_into`), 15 s rückgängig; Hinweis auf mögliche Duplikate
 - Glocke oben rechts mit Zahl: Vorgänge, die der Abendcheck neu angelegt oder ergänzt hat; Antippen springt zum Vorgang
 - Tags je Vorgang, Filterleiste mit allen Tags
 - Responsiv im Hoch- und Querformat

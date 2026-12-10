@@ -38,3 +38,6 @@ create table public.neuigkeiten (
 alter table public.vorgaenge add column angebote jsonb not null default '[]'::jsonb, add column anhaenge jsonb not null default '[]'::jsonb, add column beschlussvorschlag text not null default '';
 create table public.beschluesse (id text primary key, jahr integer, versammlung date, top text, titel text, inhalt text, status text check (status in ('Offen','In Umsetzung','Umgesetzt','Aufgehoben')), frist date, vorgang_id text references public.vorgaenge(id) on delete set null, notiz text, created_at timestamptz, updated_at timestamptz);
 -- Storage-Bucket anhaenge (öffentlich lesbar, max. 15 MB, Bilder und PDF)
+
+-- Zusammenführen
+alter table public.vorgaenge add column merged_into text references public.vorgaenge(id) on delete set null, add column merged_at timestamptz;
