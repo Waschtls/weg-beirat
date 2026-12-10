@@ -1,0 +1,16 @@
+{
+  "name": "WEG Vorgänge – Friedrich-Ebert-Str. 13–15a",
+  "short_name": "WEG Beirat",
+  "description": "Vorgänge-Board des Verwaltungsbeirats der WEG Friedrich-Ebert-Str. 13–15a",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
