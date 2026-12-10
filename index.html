@@ -182,6 +182,10 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px;font-wei
 .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0;background:var(--col);border-radius:10px;padding:8px 10px}
 #speak svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 @media(prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.livebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 14px;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.livebar .ldot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1.2s ease-in-out infinite}
+.livebar .ltxt{flex:1;font-size:15px;line-height:1.35;max-height:4.1em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.livebar button{flex:none}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:80;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100% - 32px)}
 @media(prefers-reduced-motion:reduce){.col,.card,button{transition:none}}
 </style>
@@ -423,18 +427,32 @@ function shareSheet(title,subject,text){
 /* ---------- Diktieren (Spracheingabe) ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>';
-let rec=null,recBtn=null;
-function stopDictation(){if(rec){try{rec.stop()}catch(_){}}}
+/* Robust für Safari/iOS: jede Sitzung baut ihren Text komplett neu auf, leere Ergebnisse werden ignoriert,
+   bei Sprechpausen beendet iOS die Erkennung – dann wird der Text übernommen und automatisch weitergehört. */
+let D=null;
+const joinT=(a,b)=>!b?a:!a?b:(/\s$/.test(a)?a+b:a+" "+b);
+const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
+function liveBar(){let el=document.getElementById("livebar");if(!el){el=h("div",{id:"livebar",class:"livebar",role:"status"},h("span",{class:"ldot"}),h("span",{class:"ltxt"},"Hört zu …"),h("button",{type:"button",class:"pri",onclick:()=>stopDictation()},"Fertig"));document.body.append(el)}return el}
+function showLive(){if(!D)return;D.inp.value=joinT(D.base,cap(D.session));D.inp.scrollTop=D.inp.scrollHeight;
+  const bar=liveBar();bar.querySelector(".ltxt").textContent=D.session?cap(D.session):(D.base?"Hört zu … (weitersprechen)":"Hört zu …")}
+function commitSession(){if(D&&D.session){D.base=joinT(D.base,cap(D.session));D.session="";D.inp.value=D.base}}
+function finishDictation(){if(!D)return;commitSession();D.btn&&D.btn.classList.remove("rec");D=null;const bar=document.getElementById("livebar");if(bar)bar.remove()}
+function stopDictation(){if(!D)return;const d=D;d.active=false;commitSession();try{d.r&&d.r.stop()}catch(_){}finishDictation()}
+function spawn(){
+  const d=D;if(!d||!d.active)return;
+  const r=new SR();r.lang="de-DE";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;d.r=r;
+  r.onresult=e=>{if(D!==d||!d.active)return;let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+" ";t=t.replace(/\s+/g," ").trim();if(!t)return;d.got=true;d.session=t;showLive()};
+  r.onerror=e=>{if(D!==d)return;if(e.error==="not-allowed"||e.error==="service-not-allowed"){d.active=false;flash("Mikrofon nicht erlaubt. Alternativ: ins Feld tippen und die Mikrofon-Taste der Tastatur nutzen.")}else if(e.error==="audio-capture"){d.active=false;flash("Kein Mikrofon verfügbar")}};
+  r.onend=()=>{if(D!==d)return;commitSession();if(d.active&&d.restarts<40){d.restarts++;setTimeout(()=>{if(D===d&&d.active){try{spawn()}catch(_){finishDictation()}}},150)}else finishDictation()};
+  r.start();
+}
 function startDictation(inp,btn){
   if(!SR)return;
-  if(rec){const same=recBtn===btn;stopDictation();if(same)return}
-  const r=new SR();r.lang="de-DE";r.continuous=true;r.interimResults=true;
-  const base=inp.value;const sep=base&&!/\s$/.test(base)?" ":"";
-  r.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;t=t.trim();if(t)t=t[0].toUpperCase()+t.slice(1);inp.value=base+sep+t;inp.dispatchEvent(new Event("input"))};
-  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")flash("Mikrofon nicht erlaubt. Alternativ die Mikrofon-Taste der Tastatur nutzen.");else if(e.error!=="no-speech"&&e.error!=="aborted")flash("Spracheingabe unterbrochen")};
-  r.onend=()=>{if(rec===r){rec=null;if(recBtn)recBtn.classList.remove("rec");recBtn=null}};
-  rec=r;recBtn=btn;btn.classList.add("rec");
-  try{r.start()}catch(_){rec=null;recBtn=null;btn.classList.remove("rec");flash("Spracheingabe nicht verfügbar")}
+  if(D){const same=D.btn===btn;stopDictation();if(same)return}
+  D={inp,btn,base:inp.value.trim(),session:"",active:true,restarts:0,got:false,r:null};
+  btn&&btn.classList.add("rec");showLive();
+  const d=D;setTimeout(()=>{if(D===d&&!d.got)flash("Noch nichts gehört. Sprich ruhig weiter oder nutze die Mikrofon-Taste der Tastatur.")},6000);
+  try{spawn()}catch(_){finishDictation();flash("Spracheingabe nicht verfügbar")}
 }
 function micBtn(inp){const b=h("button",{type:"button",class:"mic","aria-label":"Einsprechen"});b.innerHTML=MIC;b.addEventListener("click",e=>{e.preventDefault();startDictation(inp,b)});return b}
 const withMic=inp=>SR?h("div",{class:"fw"},inp,micBtn(inp)):inp;
