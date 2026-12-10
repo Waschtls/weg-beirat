@@ -8,6 +8,11 @@ Läuft als Web-App auf GitHub Pages und lässt sich auf dem iPhone über Safari 
 - Board- und Listenansicht (Liste sortierbar nach Nr, Thema, Status, Frist)
 - Größer/kleiner zoomen (−/+, Zwei-Finger-Zoom am iPhone, Strg/⌘ + Mausrad), kompakte Karten bei kleinem Zoom
 - Spracheingabe: „Einsprechen“ legt einen neuen Vorgang per Diktat an, Mikrofon-Knopf in jedem Textfeld (Web Speech API, Deutsch); ohne Browser-Unterstützung Diktat über die iPhone-Tastatur
+- Bereiche Board, Liste, Beschlüsse, Versammlung, Auswertung
+- Beschluss-Tracker: Beschlüsse mit Jahr, TOP, Wortlaut, Umsetzungsstand, Frist, verknüpftem Vorgang; Bericht teilen
+- Versammlung: Vorgänge vormerken, Beschlussvorschläge, Antragsliste samt Bericht zu offenen Beschlüssen teilen
+- Auswertung: Antwortzeiten der Verwaltung, unbeantwortete Anfragen, überschrittene Fristen, Verlauf je Monat
+- Je Vorgang: Angebotsvergleich (günstigstes markiert, Empfehlung des Beirats) und Fotos/PDFs (Supabase Storage, Bucket `anhaenge`)
 - Glocke oben rechts mit Zahl: Vorgänge, die der Abendcheck neu angelegt oder ergänzt hat; Antippen springt zum Vorgang
 - Tags je Vorgang, Filterleiste mit allen Tags
 - Responsiv im Hoch- und Querformat
